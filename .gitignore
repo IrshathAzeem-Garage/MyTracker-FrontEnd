@@ -1,0 +1,29 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+dist-ssr/
+*.tsbuildinfo
+coverage/
+
+# env files
+.env
+.env.*
+!.env.example
+
+# cloudflare local
+.wrangler/
+.dev.vars
+
+# logs
+*.log
+npm-debug.log*
+
+# editor and OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.local

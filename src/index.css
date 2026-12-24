@@ -1,0 +1,145 @@
+@import "tailwindcss";
+
+:root,
+.light {
+  color-scheme: light;
+  --bg: #F5F3ED;
+  --card: #FFFFFF;
+  --ink: #1F2421;
+  --mut: #656963;
+  --line: #E7E5DF;
+  --pri: #176B55;
+  --soft: #E8F2ED;
+  --sage: #E3EBE4;
+}
+
+.dark {
+  color-scheme: dark;
+  --bg: #0F1513;
+  --card: #18211E;
+  --ink: #EEF2EF;
+  --mut: #9DABA4;
+  --line: #2A3632;
+  --pri: #3DBB92;
+  --soft: #1F332C;
+  --sage: #26342F;
+}
+
+@theme {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-muted: var(--mut);
+  --color-border: var(--line);
+  --color-primary: var(--pri);
+  --color-soft: var(--soft);
+  --color-sage: var(--sage);
+  --color-error: #C65B55;
+  --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: "Manrope", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input {
+  font-family: inherit;
+}
+
+.aurora {
+  position: absolute;
+  width: 260px;
+  height: 220px;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: 0.35;
+  pointer-events: none;
+  animation: aurora-float 14s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes aurora-float {
+  to {
+    transform: translate(50px, 26px) scale(1.2);
+  }
+}
+
+.card-lift {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.card-lift:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 36px rgba(23, 45, 37, 0.13);
+}
+
+.flame {
+  animation: flame-pulse 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes flame-pulse {
+  to {
+    transform: scale(1.08) rotate(3deg);
+  }
+}
+
+.shine {
+  position: relative;
+  overflow: hidden;
+}
+.shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+  animation: sheen 2.6s ease-in-out infinite;
+}
+
+@keyframes sheen {
+  from {
+    transform: translateX(-100%);
+  }
+  60%,
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.draw {
+  stroke-dasharray: 1400;
+  animation: draw-line 1.6s ease-out;
+}
+
+@keyframes draw-line {
+  from {
+    stroke-dashoffset: 1400;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora,
+  .card-lift,
+  .flame,
+  .draw {
+    animation: none !important;
+    transition: none !important;
+  }
+  .shine::after {
+    animation: none !important;
+    display: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
