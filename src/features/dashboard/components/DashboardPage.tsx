@@ -10,6 +10,7 @@ import {
   formatMonthTitle,
   formatShortDay,
   getAppDay,
+  getIstGreeting,
   getMonthDays,
 } from '../../../domain/day';
 import { computeBadges } from '../../../domain/badges';
@@ -81,6 +82,15 @@ export function DashboardPage() {
   const quitsQuery = useQuits();
   const checkinsQuery = useCheckins();
   const logMutation = useLogMutation();
+
+  const [greeting, setGreeting] = useState(() => getIstGreeting(user.display_name));
+
+  useEffect(() => {
+    const update = () => setGreeting(getIstGreeting(user.display_name));
+    update();
+    const timer = window.setInterval(update, 60_000);
+    return () => window.clearInterval(timer);
+  }, [user.display_name]);
 
   const [grow, setGrow] = useState(() =>
     typeof window !== 'undefined' &&
@@ -336,7 +346,7 @@ export function DashboardPage() {
 
   return (
     <>
-      <PageHeader title={`Vanakkam, ${user.display_name}`} />
+      <PageHeader title={greeting} />
 
       {isLoading && (
         <Card>

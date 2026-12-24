@@ -71,3 +71,20 @@ export function formatMonthTitle(year: number, monthIndex0: number): string {
     timeZone: 'UTC',
   }).format(new Date(Date.UTC(year, monthIndex0, 1)));
 }
+
+/**
+ * Returns a time-based greeting using Asia/Kolkata (IST) wall-clock time:
+ * - 05:00 to 11:59: Good morning
+ * - 12:00 to 16:59: Good afternoon
+ * - 17:00 to 04:59: Good evening
+ */
+export function getIstGreeting(name: string, now: Date = new Date()): string {
+  const istHour = new Date(now.getTime() + IST_OFFSET_MS).getUTCHours();
+  const prefix =
+    istHour >= 5 && istHour < 12
+      ? 'Good morning'
+      : istHour >= 12 && istHour < 17
+        ? 'Good afternoon'
+        : 'Good evening';
+  return `${prefix}, ${name}`;
+}
