@@ -2,13 +2,12 @@ import { useState, type FormEvent } from 'react';
 import { motion } from 'motion/react';
 import { BackgroundShapes } from '../../../components/ui/BackgroundShapes';
 import { Button } from '../../../components/ui/Button';
-import { useTheme } from '../../../lib/theme';
+import { Logo } from '../../../components/ui/Logo';
 import { useLogout } from '../../auth/hooks';
 import { useUpdateDisplayName } from '../hooks';
 import { displayNameSchema } from '../schema';
 
 export function DisplayNamePage() {
-  useTheme();
   const [name, setName] = useState('');
   const [validationError, setValidationError] = useState('');
   const updateMutation = useUpdateDisplayName();
@@ -35,58 +34,66 @@ export function DisplayNamePage() {
     (updateMutation.error instanceof Error ? updateMutation.error.message : '');
 
   return (
-    <div className="relative w-full h-[100dvh] overflow-clip flex flex-col bg-[var(--bg)] text-[var(--ink)]">
-      <BackgroundShapes />
-      <main className="relative z-10 flex-1 min-w-0 min-h-0 overflow-y-auto flex px-[18px] py-6">
-        <motion.form
-          onSubmit={handleSubmit}
-          noValidate
-          initial={{ opacity: 0, y: 14 }}
+    <div className="relative w-full h-[100dvh] overflow-hidden sage-bg text-forest">
+      <div className="relative h-full overflow-y-auto flex flex-col justify-center px-6 py-6">
+        <BackgroundShapes />
+
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35, ease: 'easeOut' }}
-          className="m-auto w-full max-w-[400px] bg-[var(--card)] border border-[var(--line)] rounded-[20px] px-[22px] py-7 flex flex-col gap-[14px] shadow-[0_30px_70px_rgba(14,62,49,0.16)]"
+          transition={{ duration: 0.45, ease: 'easeOut' }}
+          className="relative m-auto w-full max-w-[400px]"
         >
-          <div className="relative overflow-hidden rounded-[14px] p-[18px] bg-[linear-gradient(135deg,#0E3E31,#1F8468)] text-white mb-1">
-            <div className="font-extrabold text-[20px]">Daily</div>
-            <div className="text-[13px] text-[#CDE5DA] mt-1">Small wins, every single day.</div>
+          <div className="text-center mb-5">
+            <div className="flex justify-center">
+              <Logo size={76} />
+            </div>
+            <h1 className="m-0 mt-2 font-serif text-[34px] leading-tight text-forest">
+              What should we call you?
+            </h1>
+            <p className="m-0 mt-1.5 text-sm text-forest-body">
+              Personalise your Locked In greeting.
+            </p>
           </div>
 
-          <h1 className="m-0 text-[24px] font-extrabold text-[var(--ink)]">
-            What should we call you?
-          </h1>
-
-          <label className="flex flex-col gap-1.5 text-[13px] text-[var(--mut)]">
-            Display name
-            <input
-              type="text"
-              maxLength={40}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              autoFocus
-              className="h-12 w-full box-border border border-[var(--line)] rounded-[10px] px-3 text-[15px] text-[var(--ink)] bg-[var(--card)] focus:outline-2 focus:outline-[var(--pri)]"
-            />
-          </label>
-
-          {errorMessage && (
-            <div role="alert" className="text-[13px] font-medium text-[#C65B55]">
-              {errorMessage}
-            </div>
-          )}
-
-          <Button
-            type="submit"
-            fullWidth
-            className="min-h-[48px] text-[15px] rounded-[10px] shadow-none bg-[var(--pri)]"
-            disabled={updateMutation.isPending}
+          <form
+            onSubmit={handleSubmit}
+            noValidate
+            className="bg-ivory/92 border border-border rounded-[28px] p-5 shadow-[0_12px_32px_rgba(52,67,51,0.08)] flex flex-col gap-3"
           >
-            {updateMutation.isPending ? 'Saving...' : 'Continue'}
-          </Button>
+            <label className="flex flex-col gap-1.5 font-ui text-xs font-bold text-forest">
+              Display name
+              <input
+                type="text"
+                maxLength={40}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                autoFocus
+                className="h-[50px] w-full box-border border border-border rounded-[16px] px-3.5 text-[15px] text-forest bg-white"
+              />
+            </label>
 
-          <Button type="button" variant="ghost" fullWidth onClick={logout}>
-            Sign out
-          </Button>
-        </motion.form>
-      </main>
+            {errorMessage && (
+              <div role="alert" className="text-[13px] font-semibold text-miss">
+                {errorMessage}
+              </div>
+            )}
+
+            <Button
+              type="submit"
+              fullWidth
+              className="min-h-[52px] text-[15px]"
+              disabled={updateMutation.isPending}
+            >
+              {updateMutation.isPending ? 'Saving...' : 'Continue'}
+            </Button>
+
+            <Button type="button" variant="ghost" fullWidth onClick={logout}>
+              Sign out
+            </Button>
+          </form>
+        </motion.div>
+      </div>
     </div>
   );
 }

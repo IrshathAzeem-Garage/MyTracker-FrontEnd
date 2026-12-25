@@ -22,7 +22,7 @@ export function ConfirmSheet({
 }: ConfirmSheetProps) {
   return (
     <Sheet open={open} onClose={onClose} title={title}>
-      <p className="m-0 text-sm text-[var(--mut)]">{description}</p>
+      <p className="m-0 text-sm text-forest-body">{description}</p>
       <Button
         type="button"
         variant="danger"

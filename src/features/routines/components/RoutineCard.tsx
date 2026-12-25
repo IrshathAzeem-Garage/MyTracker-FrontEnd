@@ -1,42 +1,56 @@
-import { useRef, useState, type PointerEvent } from 'react';
-import { Check, Minus, X } from 'lucide-react';
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { Check, X } from 'lucide-react';
 import type { Habit, HabitLog } from '../../../domain/streak';
 import { getRoutineIconMeta } from '../icons';
 
 export interface RoutineCardProps {
   habit: Habit;
   log: HabitLog | undefined;
-  recent7: ('done' | 'missed' | 'pending')[];
+  streakCount?: number;
   onToggleDone: () => void;
   onAskMiss: () => void;
   onEdit: () => void;
 }
 
 const SWIPE_THRESHOLD = 80;
-const MAX_DRAG = 130;
+const MAX_DRAG = 120;
+const RING_CIRCUMFERENCE = 150.8;
+const SPARK_COLORS = ['var(--color-olive)', 'var(--color-gold)', 'var(--color-success-ring)'] as const;
 
 export function RoutineCard({
   habit,
   log,
-  recent7,
+  streakCount,
   onToggleDone,
   onAskMiss,
   onEdit,
 }: RoutineCardProps) {
   const [dx, setDx] = useState(0);
+  const [justDone, setJustDone] = useState(false);
   const dragStart = useRef<{ x: number; moved: boolean } | null>(null);
+  const prevStatus = useRef(log?.status);
 
   const done = log?.status === 'done';
   const missed = log?.status === 'missed';
   const meta = getRoutineIconMeta(habit.icon);
   const Icon = meta.Icon;
 
-  const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+  useEffect(() => {
+    if (prevStatus.current !== 'done' && log?.status === 'done') {
+      setJustDone(true);
+      const t = window.setTimeout(() => setJustDone(false), 850);
+      prevStatus.current = log?.status;
+      return () => window.clearTimeout(t);
+    }
+    prevStatus.current = log?.status;
+  }, [log?.status]);
+
+  const onPointerDown = (e: PointerEvent<HTMLElement>) => {
     if ((e.target as HTMLElement).closest('button')) return;
     dragStart.current = { x: e.clientX, moved: false };
   };
 
-  const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
+  const onPointerMove = (e: PointerEvent<HTMLElement>) => {
     if (!dragStart.current) return;
     const rawDx = e.clientX - dragStart.current.x;
     const clamped = Math.max(-MAX_DRAG, Math.min(MAX_DRAG, rawDx));
@@ -59,94 +73,113 @@ export function RoutineCard({
     }
   };
 
-  const underBg = dx > 0 ? '#27845D' : dx < 0 ? '#C65B55' : 'transparent';
-  const borderColor = done ? '#2A8F70' : missed ? '#C65B55' : 'var(--line)';
+  const subtitle = done
+    ? 'Completed · +10 points'
+    : missed
+      ? `Missed: ${log?.miss_reason ?? ''}`
+      : streakCount && streakCount > 0
+        ? `${habit.time_of_day === 'anytime' ? 'Anytime' : habit.time_of_day} · ${streakCount} day streak`
+        : 'Pending';
 
   return (
-    <div
-      className="card-lift relative rounded-[20px] overflow-hidden"
-      style={{ background: underBg }}
+    <article
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerEnd}
+      onPointerCancel={onPointerEnd}
+      className="card-lift relative touch-pan-y select-none flex items-center gap-3.5 p-3.5 rounded-[26px] shadow-[0_8px_22px_rgba(52,67,51,0.07)]"
+      style={{
+        background: meta.bgVar,
+        border: `1px solid ${done ? 'var(--color-success-ring)' : missed ? 'var(--color-miss-border)' : meta.borderVar}`,
+        transform: dx ? `translateX(${dx}px)` : undefined,
+        transition: dx ? 'none' : 'transform 0.35s cubic-bezier(.34,1.56,.64,1), box-shadow 0.3s ease',
+      }}
     >
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 flex items-center justify-between px-[22px] text-white font-extrabold text-[13px]"
+      <button
+        type="button"
+        onClick={onEdit}
+        aria-label={`Edit ${habit.name}`}
+        className="relative w-[54px] h-[54px] flex-none border-0 bg-transparent p-0 flex items-center justify-center cursor-pointer"
       >
-        <span>Done</span>
-        <span>Missed</span>
-      </div>
+        <svg
+          width="54"
+          height="54"
+          viewBox="0 0 54 54"
+          aria-hidden="true"
+          fill="none"
+          strokeWidth="4"
+          className="absolute -rotate-90"
+        >
+          <circle cx="27" cy="27" r="24" stroke="rgba(52,67,51,0.12)" />
+          <circle
+            className="ring-anim"
+            cx="27"
+            cy="27"
+            r="24"
+            stroke="var(--color-olive)"
+            strokeLinecap="round"
+            strokeDasharray={RING_CIRCUMFERENCE}
+            strokeDashoffset={done ? 0 : RING_CIRCUMFERENCE}
+          />
+        </svg>
+        <Icon className="w-[22px] h-[22px] text-forest" strokeWidth={1.8} aria-hidden="true" />
+      </button>
 
-      <div
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerEnd}
-        onPointerCancel={onPointerEnd}
-        className="relative touch-pan-y select-none bg-[var(--card)] rounded-[20px] p-3 flex items-center gap-3"
-        style={{
-          border: `1px solid ${borderColor}`,
-          transform: `translateX(${dx}px)`,
-          transition: dx ? 'none' : 'transform 0.4s cubic-bezier(.34,1.56,.64,1)',
-        }}
-      >
+      <div className="flex-1 min-w-0 font-ui">
         <button
           type="button"
           onClick={onEdit}
-          aria-label={`Edit ${habit.name}`}
-          className="w-[46px] h-[46px] flex-none rounded-[15px] border-0 flex items-center justify-center cursor-pointer"
-          style={{ background: meta.tint, color: meta.hue }}
+          className="border-0 bg-transparent p-0 text-left text-[15px] font-extrabold text-forest truncate block w-full cursor-pointer"
         >
-          <Icon className="w-[22px] h-[22px]" aria-hidden="true" />
+          {habit.name}
         </button>
-
-        <div className="flex-1 min-w-0">
-          <button
-            type="button"
-            onClick={onEdit}
-            className="border-0 bg-transparent p-0 text-left font-extrabold text-[14px] text-[var(--ink)] truncate block w-full cursor-pointer"
-          >
-            {habit.name}
-          </button>
-          <div className="text-[12px] text-[var(--mut)] truncate">
-            {done ? 'Completed' : missed ? `Missed: ${log?.miss_reason ?? ''}` : 'Pending'}
-          </div>
-          <div role="img" aria-label="Last 7 days" className="flex gap-1 mt-[7px]">
-            {recent7.map((status, idx) =>
-              status === 'done' ? (
-                <Check key={idx} className="w-[11px] h-[11px] text-[#2A8F70]" strokeWidth={4} aria-hidden="true" />
-              ) : status === 'missed' ? (
-                <X key={idx} className="w-[11px] h-[11px] text-[#C65B55]" strokeWidth={4} aria-hidden="true" />
-              ) : (
-                <Minus key={idx} className="w-[11px] h-[11px] text-[#858982]" strokeWidth={4} aria-hidden="true" />
-              ),
-            )}
-          </div>
+        <div className="text-[12px] font-semibold text-forest-body truncate mt-0.5">
+          {subtitle}
         </div>
-
-        <button
-          type="button"
-          onClick={onAskMiss}
-          aria-label={`Mark ${habit.name} missed`}
-          className="w-11 h-11 flex-none border-0 rounded-[14px] flex items-center justify-center cursor-pointer active:scale-94 transition-transform"
-          style={{
-            background: missed ? '#C65B55' : 'transparent',
-            color: missed ? '#FFFFFF' : 'var(--mut)',
-          }}
-        >
-          <X className="w-4 h-4" strokeWidth={2.8} aria-hidden="true" />
-        </button>
-
-        <button
-          type="button"
-          onClick={onToggleDone}
-          aria-label={`Mark ${habit.name} done`}
-          className="w-11 h-11 flex-none border-0 rounded-[14px] flex items-center justify-center cursor-pointer active:scale-94 transition-transform"
-          style={{
-            background: done ? '#2A8F70' : 'var(--soft)',
-            color: done ? '#FFFFFF' : 'var(--pri)',
-          }}
-        >
-          <Check className="w-[18px] h-[18px]" strokeWidth={3} aria-hidden="true" />
-        </button>
       </div>
-    </div>
+
+      <button
+        type="button"
+        onClick={onAskMiss}
+        aria-label={`Mark ${habit.name} missed`}
+        aria-pressed={missed}
+        className={[
+          'w-11 h-11 flex-none border-0 rounded-full flex items-center justify-center cursor-pointer active:scale-92 transition-colors',
+          missed ? 'bg-miss text-white' : 'bg-forest/7 text-miss-muted hover:bg-forest/12',
+        ].join(' ')}
+      >
+        <X className="w-[15px] h-[15px]" strokeWidth={2.4} aria-hidden="true" />
+      </button>
+
+      <button
+        type="button"
+        onClick={onToggleDone}
+        aria-label={`Mark ${habit.name} done`}
+        aria-pressed={done}
+        className={[
+          justDone ? 'pop-anim' : '',
+          'w-11 h-11 flex-none border-[1.5px] border-olive rounded-full flex items-center justify-center cursor-pointer active:scale-92 transition-colors',
+          done ? 'bg-olive text-white' : 'bg-transparent text-olive hover:bg-olive/10',
+        ].join(' ')}
+      >
+        <Check className="w-[18px] h-[18px]" strokeWidth={3} aria-hidden="true" />
+      </button>
+
+      {justDone &&
+        Array.from({ length: 10 }, (_, k) => (
+          <span
+            key={k}
+            aria-hidden="true"
+            className="burst-dot"
+            style={
+              {
+                background: SPARK_COLORS[k % 3],
+                '--x': `${Math.round(Math.cos(k * 0.628) * 46)}px`,
+                '--y': `${Math.round(Math.sin(k * 0.628) * 40)}px`,
+              } as React.CSSProperties
+            }
+          />
+        ))}
+    </article>
   );
 }

@@ -101,42 +101,42 @@ export function GoalFormSheet({ open, onClose, goal }: GoalFormSheetProps) {
     <>
       <Sheet open={open} onClose={onClose} title={isEditing ? 'Edit goal' : 'New goal'}>
         <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3">
-          <label className="flex flex-col gap-1.5 text-[13px] text-[var(--mut)]">
+          <label className="flex flex-col gap-1.5 font-ui text-xs font-bold text-forest">
             Name
             <input
               type="text"
               maxLength={80}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Example: Become an AI engineer"
-              className="h-12 w-full box-border border border-[var(--line)] rounded-[10px] px-3 text-[15px] text-[var(--ink)] bg-[var(--card)] focus:outline-2 focus:outline-[var(--pri)]"
+              placeholder="Example: Learn React deeply"
+              className="h-12 w-full box-border border border-border rounded-[16px] px-3.5 text-[15px] text-forest bg-white"
             />
           </label>
 
-          <label className="flex flex-col gap-1.5 text-[13px] text-[var(--mut)]">
+          <label className="flex flex-col gap-1.5 font-ui text-xs font-bold text-forest">
             Target date (leave empty if none)
             <input
               type="date"
               value={targetDate}
               onChange={(e) => setTargetDate(e.target.value)}
-              className="h-12 w-full box-border border border-[var(--line)] rounded-[10px] px-3 text-[15px] text-[var(--ink)] bg-[var(--card)] focus:outline-2 focus:outline-[var(--pri)]"
+              className="h-12 w-full box-border border border-border rounded-[16px] px-3.5 text-[15px] text-forest bg-white"
             />
           </label>
 
           {!isEditing && (
             <div className="flex flex-col gap-2">
-              <div className="text-[13px] text-[var(--mut)]">Sub tasks</div>
+              <div className="font-ui text-xs font-bold text-forest">Sub tasks</div>
               {subs.map((item, idx) => (
                 <div
                   key={`${item}-${idx}`}
-                  className="flex items-center justify-between border-b border-[var(--line)] text-sm py-1"
+                  className="flex items-center justify-between border-b border-border text-sm py-1"
                 >
                   <span className="truncate">{item}</span>
                   <button
                     type="button"
                     aria-label={`Remove ${item}`}
                     onClick={() => setSubs((prev) => prev.filter((_, i) => i !== idx))}
-                    className="w-11 h-11 flex-none border-0 bg-transparent text-[var(--mut)] text-lg cursor-pointer"
+                    className="w-11 h-11 flex-none border-0 bg-transparent text-forest-soft text-lg cursor-pointer"
                   >
                     &times;
                   </button>
@@ -149,14 +149,14 @@ export function GoalFormSheet({ open, onClose, goal }: GoalFormSheetProps) {
                   onChange={(e) => setSubDraft(e.target.value)}
                   aria-label="Sub task"
                   maxLength={80}
-                  placeholder="Example: Learn FastAPI"
+                  placeholder="Example: Hooks and state"
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
                       e.preventDefault();
                       addSub();
                     }
                   }}
-                  className="flex-1 min-w-0 h-11 box-border border border-[var(--line)] rounded-[10px] px-3 text-sm bg-[var(--card)] text-[var(--ink)]"
+                  className="flex-1 min-w-0 h-11 box-border border border-border rounded-[16px] px-3.5 text-sm bg-white text-forest"
                 />
                 <Button type="button" variant="secondary" onClick={addSub}>
                   Add
@@ -166,17 +166,12 @@ export function GoalFormSheet({ open, onClose, goal }: GoalFormSheetProps) {
           )}
 
           {error && (
-            <div role="alert" className="text-[13px] font-medium text-[#C65B55]">
+            <div role="alert" className="text-[13px] font-semibold text-miss">
               {error}
             </div>
           )}
 
-          <Button
-            type="submit"
-            fullWidth
-            className="min-h-[48px] rounded-[10px] shadow-none bg-[var(--pri)]"
-            disabled={pending}
-          >
+          <Button type="submit" fullWidth className="min-h-[48px]" disabled={pending}>
             {pending ? 'Saving...' : 'Save'}
           </Button>
 
@@ -185,7 +180,6 @@ export function GoalFormSheet({ open, onClose, goal }: GoalFormSheetProps) {
               type="button"
               variant="danger"
               fullWidth
-              className="rounded-[10px]"
               onClick={() => setConfirmDelete(true)}
             >
               Delete goal

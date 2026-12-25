@@ -30,6 +30,7 @@ export interface DaySummary {
 
 export interface StreakResult {
   streak: number;
+  bestStreak: number;
   freezesLeftThisMonth: number;
   metDaysCount: number;
   dayMap: Record<string, DaySummary>;
@@ -64,7 +65,7 @@ export function computeStreakAndHistory(
   const thisMonth = today.slice(0, 7);
 
   if (habits.length === 0) {
-    return { streak: 0, freezesLeftThisMonth: 2, metDaysCount: 0, dayMap };
+    return { streak: 0, bestStreak: 0, freezesLeftThisMonth: 2, metDaysCount: 0, dayMap };
   }
 
   let earliest = today;
@@ -78,6 +79,7 @@ export function computeStreakAndHistory(
   }
 
   let streak = 0;
+  let bestStreak = 0;
   let metDaysCount = 0;
   const freezesUsedByMonth = new Map<string, number>();
 
@@ -102,6 +104,7 @@ export function computeStreakAndHistory(
     if (d === today) {
       if (met) {
         streak += 1;
+        if (streak > bestStreak) bestStreak = streak;
         metDaysCount += 1;
         dayMap[d] = { date: d, scheduled, done, missed, status: 'met' };
       } else {
@@ -113,6 +116,7 @@ export function computeStreakAndHistory(
     // Past day (d < today)
     if (met) {
       streak += 1;
+      if (streak > bestStreak) bestStreak = streak;
       metDaysCount += 1;
       dayMap[d] = { date: d, scheduled, done, missed, status: 'met' };
     } else if (streak > 0) {
@@ -132,5 +136,5 @@ export function computeStreakAndHistory(
   }
 
   const freezesLeftThisMonth = Math.max(0, 2 - (freezesUsedByMonth.get(thisMonth) ?? 0));
-  return { streak, freezesLeftThisMonth, metDaysCount, dayMap };
+  return { streak, bestStreak, freezesLeftThisMonth, metDaysCount, dayMap };
 }

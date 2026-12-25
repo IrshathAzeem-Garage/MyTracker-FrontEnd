@@ -67,7 +67,7 @@ export function ReasonSheet({ open, kind, onClose, onSelect }: ReasonSheetProps)
             key={chip}
             type="button"
             onClick={() => onSelect(chip)}
-            className="min-h-[48px] border border-[var(--line)] rounded-[10px] bg-[var(--card)] text-[var(--ink)] font-bold text-sm px-3 cursor-pointer active:scale-94 transition-transform"
+            className="min-h-[48px] border border-border rounded-full bg-white text-forest font-ui font-bold text-sm px-3 cursor-pointer hover:bg-pale-champagne active:scale-92 transition-all"
           >
             {chip}
           </button>
@@ -83,14 +83,14 @@ export function ReasonSheet({ open, kind, onClose, onSelect }: ReasonSheetProps)
             maxLength={40}
             aria-label="Your own reason"
             placeholder="Type your own reason"
-            className="flex-1 min-w-0 h-12 box-border border border-[var(--line)] rounded-[10px] px-3 text-[15px] bg-[var(--card)] text-[var(--ink)] focus:outline-2 focus:outline-[var(--pri)]"
+            className="flex-1 min-w-0 h-12 box-border border border-border rounded-[16px] px-3.5 text-[15px] bg-white text-forest"
           />
-          <Button type="submit" className="min-h-[48px] rounded-[10px] shadow-none bg-[var(--pri)]">
+          <Button type="submit" className="min-h-[48px]">
             Add
           </Button>
         </div>
         {error && (
-          <div role="alert" className="text-[13px] font-medium text-[#C65B55]">
+          <div role="alert" className="text-[13px] font-semibold text-miss">
             {error}
           </div>
         )}

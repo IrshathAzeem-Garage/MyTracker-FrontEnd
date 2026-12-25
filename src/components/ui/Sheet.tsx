@@ -58,7 +58,7 @@ export function Sheet({ open, onClose, title, children }: SheetProps) {
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-50 bg-[#292B29]/45 flex items-end min-[900px]:items-center justify-center"
+          className="fixed inset-0 z-50 bg-forest/45 flex items-end min-[900px]:items-center justify-center min-[900px]:p-4"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -72,13 +72,13 @@ export function Sheet({ open, onClose, title, children }: SheetProps) {
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
-            className="w-full max-w-[420px] max-h-[90dvh] overflow-y-auto bg-[var(--card)] text-[var(--ink)] rounded-t-[20px] min-[900px]:rounded-[16px] p-5 flex flex-col gap-3 shadow-xl"
-            initial={{ opacity: 0, scale: 0.93 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.93 }}
-            transition={{ duration: 0.25, ease: 'easeOut' }}
+            className="w-full max-w-[440px] max-h-[90dvh] overflow-y-auto bg-ivory text-forest border border-border rounded-t-[28px] min-[900px]:rounded-[28px] p-6 flex flex-col gap-3.5 shadow-[0_22px_44px_rgba(52,67,51,0.22)]"
+            initial={{ opacity: 0, scale: 0.94, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.94, y: 12 }}
+            transition={{ duration: 0.22, ease: 'easeOut' }}
           >
-            <h2 id={titleId} className="m-0 text-[19px] font-extrabold text-[var(--ink)]">
+            <h2 id={titleId} className="m-0 font-serif text-[26px] leading-tight text-forest">
               {title}
             </h2>
             {children}

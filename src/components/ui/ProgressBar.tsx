@@ -9,10 +9,10 @@ export function ProgressBar({ value, label }: ProgressBarProps) {
     <div
       role="img"
       aria-label={label ?? `${pct} percent complete`}
-      className="h-2 w-full bg-[#DCE8DF] rounded-full overflow-hidden"
+      className="h-2 w-full bg-light-sage rounded-full overflow-hidden"
     >
       <div
-        className="h-full bg-[#176B55] rounded-full transition-[width] duration-300 ease-out"
+        className="h-full bg-olive rounded-full transition-[width] duration-300 ease-out"
         style={{ width: `${pct}%` }}
       />
     </div>

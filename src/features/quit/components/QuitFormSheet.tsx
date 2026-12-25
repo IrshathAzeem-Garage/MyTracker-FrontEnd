@@ -78,43 +78,38 @@ export function QuitFormSheet({ open, onClose, quit }: QuitFormSheetProps) {
 
   return (
     <>
-      <Sheet open={open} onClose={onClose} title={isEditing ? 'Edit quit habit' : 'New quit habit'}>
+      <Sheet open={open} onClose={onClose} title={isEditing ? 'Edit habit' : 'New habit to let go'}>
         <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3">
-          <label className="flex flex-col gap-1.5 text-[13px] text-[var(--mut)]">
+          <label className="flex flex-col gap-1.5 font-ui text-xs font-bold text-forest">
             Name
             <input
               type="text"
               maxLength={60}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Example: No added sugar"
-              className="h-12 w-full box-border border border-[var(--line)] rounded-[10px] px-3 text-[15px] text-[var(--ink)] bg-[var(--card)] focus:outline-2 focus:outline-[var(--pri)]"
+              placeholder="Example: Junk food"
+              className="h-12 w-full box-border border border-border rounded-[16px] px-3.5 text-[15px] text-forest bg-white"
             />
           </label>
 
-          <label className="flex flex-col gap-1.5 text-[13px] text-[var(--mut)]">
+          <label className="flex flex-col gap-1.5 font-ui text-xs font-bold text-forest">
             Start date
             <input
               type="date"
               max={today}
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
-              className="h-12 w-full box-border border border-[var(--line)] rounded-[10px] px-3 text-[15px] text-[var(--ink)] bg-[var(--card)] focus:outline-2 focus:outline-[var(--pri)]"
+              className="h-12 w-full box-border border border-border rounded-[16px] px-3.5 text-[15px] text-forest bg-white"
             />
           </label>
 
           {error && (
-            <div role="alert" className="text-[13px] font-medium text-[#C65B55]">
+            <div role="alert" className="text-[13px] font-semibold text-miss">
               {error}
             </div>
           )}
 
-          <Button
-            type="submit"
-            fullWidth
-            className="min-h-[48px] rounded-[10px] shadow-none bg-[var(--pri)]"
-            disabled={pending}
-          >
+          <Button type="submit" fullWidth className="min-h-[48px]" disabled={pending}>
             {pending ? 'Saving...' : 'Save'}
           </Button>
 
@@ -123,7 +118,6 @@ export function QuitFormSheet({ open, onClose, quit }: QuitFormSheetProps) {
               type="button"
               variant="danger"
               fullWidth
-              className="rounded-[10px]"
               onClick={() => setConfirmDelete(true)}
             >
               Delete habit
@@ -140,7 +134,7 @@ export function QuitFormSheet({ open, onClose, quit }: QuitFormSheetProps) {
         open={confirmDelete}
         onClose={() => setConfirmDelete(false)}
         onConfirm={handleDelete}
-        title="Delete quit habit?"
+        title="Delete habit?"
         description="This permanently removes the habit and its slip history."
         confirmLabel="Delete"
         pending={deleteMutation.isPending}

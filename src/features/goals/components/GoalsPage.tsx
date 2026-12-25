@@ -1,11 +1,11 @@
 import { useState, type FormEvent } from 'react';
 import { motion } from 'motion/react';
 import { Check, Pencil } from 'lucide-react';
-import { PageHeader, useAppLayout } from '../../../app/AppLayout';
+import { PageHeader } from '../../../app/AppLayout';
 import { Button } from '../../../components/ui/Button';
 import { Card } from '../../../components/ui/Card';
 import { getAppDay } from '../../../domain/day';
-import { computeGoalProgress, type Goal, type GoalStatus } from '../../../domain/goals';
+import { computeGoalProgress, type Goal } from '../../../domain/goals';
 import {
   useAddMilestone,
   useDeleteMilestone,
@@ -15,21 +15,9 @@ import {
 import { milestoneSchema } from '../schema';
 import { GoalFormSheet } from './GoalFormSheet';
 
-function statusColor(status: GoalStatus): string {
-  switch (status) {
-    case 'Done':
-    case 'On track':
-      return '#2A8F70';
-    case 'Behind':
-    case 'Overdue':
-      return '#C65B55';
-    case 'Open goal':
-      return 'var(--pri)';
-  }
-}
+const RING_CIRCUMFERENCE = 213.6;
 
 export function GoalsPage() {
-  const { wide } = useAppLayout();
   const today = getAppDay();
   const goalsQuery = useGoals();
   const addMilestoneMutation = useAddMilestone();
@@ -41,9 +29,6 @@ export function GoalsPage() {
   const [drafts, setDrafts] = useState<Record<string, string>>({});
 
   const goals = goalsQuery.data ?? [];
-  const noneFinished = !goals.some(
-    (g) => g.milestones.length > 0 && g.milestones.every((m) => m.done_on !== null),
-  );
 
   const handleOpenAdd = () => {
     setEditingGoal(null);
@@ -65,25 +50,26 @@ export function GoalsPage() {
   };
 
   return (
-    <>
+    <div className="flex flex-col gap-4 min-w-0">
       <PageHeader
         title="Goals"
-        action={
-          <Button onClick={handleOpenAdd}>
-            {wide ? 'Add goal' : '+ Add goal'}
-          </Button>
-        }
+        subtitle="The bigger story you are writing."
+        action={<Button onClick={handleOpenAdd}>Add goal</Button>}
       />
 
       {goalsQuery.isLoading && (
-        <Card>
-          <div className="text-sm font-semibold text-[var(--mut)]">Loading goals...</div>
-        </Card>
+        <div className="grid grid-cols-1 min-[900px]:grid-cols-3 gap-[18px]">
+          {[1, 2, 3].map((i) => (
+            <Card key={i} className="h-[220px] animate-pulse bg-light-sage">
+              <span className="sr-only">Loading goal</span>
+            </Card>
+          ))}
+        </div>
       )}
 
       {goalsQuery.isError && (
         <Card>
-          <div className="text-sm font-bold text-[#C65B55]">
+          <div className="text-sm font-bold text-miss">
             Could not load goals. Please try again.
           </div>
           <Button variant="outline" className="mt-3" onClick={() => goalsQuery.refetch()}>
@@ -93,10 +79,10 @@ export function GoalsPage() {
       )}
 
       {!goalsQuery.isLoading && !goalsQuery.isError && goals.length === 0 && (
-        <Card className="text-center py-8 flex flex-col items-center gap-3">
-          <div className="font-extrabold text-[16px] text-[var(--ink)]">No goals yet</div>
-          <p className="m-0 text-[13px] text-[var(--mut)] max-w-[300px]">
-            Set a goal with optional target date and break it into small sub tasks.
+        <Card className="text-center py-10 flex flex-col items-center gap-3">
+          <div className="font-serif text-[24px] text-forest">No goals yet</div>
+          <p className="m-0 text-sm text-forest-body max-w-[320px]">
+            Set a goal with an optional end date and break it into small sub tasks.
           </p>
           <Button onClick={handleOpenAdd}>Add goal</Button>
         </Card>
@@ -104,41 +90,60 @@ export function GoalsPage() {
 
       {!goalsQuery.isLoading && !goalsQuery.isError && goals.length > 0 && (
         <motion.div
-          initial={{ opacity: 0, y: 14 }}
+          initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35, ease: 'easeOut' }}
-          className="grid grid-cols-1 min-[900px]:grid-cols-2 gap-3.5"
+          transition={{ duration: 0.45, ease: 'easeOut' }}
+          className="grid grid-cols-1 min-[900px]:grid-cols-3 gap-[18px] items-start"
         >
           {goals.map((goal) => {
             const progress = computeGoalProgress(goal, today);
-            const c = statusColor(progress.status);
-            const pace = goal.target_date
-              ? `Expected by today: ${progress.expectedPct}%`
-              : progress.daysSinceLast !== null
-                ? `No deadline. ${progress.daysSinceLast} ${progress.daysSinceLast === 1 ? 'day' : 'days'} since last step.`
-                : 'No deadline. Move at your own pace.';
+            const ringOffset = RING_CIRCUMFERENCE * (1 - progress.pct / 100);
+            const isBehind = progress.status === 'Behind' || progress.status === 'Overdue';
+            const statusText = goal.target_date
+              ? `Due ${goal.target_date} · ${progress.status.toLowerCase()}`
+              : progress.status === 'Done'
+                ? 'No end date · done'
+                : 'No end date · your own pace';
 
             return (
-              <Card key={goal.id} lift className="flex flex-col gap-3">
-                <div className="flex items-center gap-3.5">
+              <Card key={goal.id} lift className="flex flex-col gap-2">
+                <div className="flex gap-4 items-center mb-2">
                   <div
                     role="img"
                     aria-label={`${progress.pct} percent complete`}
-                    className="w-[72px] h-[72px] flex-none rounded-full flex items-center justify-center"
-                    style={{
-                      background: `conic-gradient(var(--pri) ${progress.pct * 3.6}deg, var(--sage) 0)`,
-                    }}
+                    className="relative w-[78px] h-[78px] flex-none"
                   >
-                    <div className="w-[56px] h-[56px] rounded-full bg-[var(--card)] text-[15px] font-extrabold flex items-center justify-center">
+                    <svg
+                      width="78"
+                      height="78"
+                      viewBox="0 0 78 78"
+                      aria-hidden="true"
+                      fill="none"
+                      strokeWidth="7"
+                      className="-rotate-90"
+                    >
+                      <circle cx="39" cy="39" r="34" stroke="var(--color-ring-track)" />
+                      <circle
+                        className="ring-anim"
+                        cx="39"
+                        cy="39"
+                        r="34"
+                        stroke="var(--color-olive)"
+                        strokeLinecap="round"
+                        strokeDasharray={RING_CIRCUMFERENCE}
+                        strokeDashoffset={ringOffset}
+                      />
+                    </svg>
+                    <div className="font-serif absolute inset-0 flex items-center justify-center text-[20px] text-forest">
                       {progress.pct}%
                     </div>
                   </div>
 
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="font-extrabold text-[16px] text-[var(--ink)] truncate">
+                    <div className="flex items-start justify-between gap-1">
+                      <h2 className="m-0 font-serif text-[22px] leading-[1.15] text-forest">
                         {goal.name}
-                      </div>
+                      </h2>
                       <button
                         type="button"
                         aria-label={`Edit ${goal.name}`}
@@ -146,47 +151,43 @@ export function GoalsPage() {
                           setEditingGoal(goal);
                           setFormOpen(true);
                         }}
-                        className="w-9 h-9 -mt-1 -mr-1 flex-none border-0 bg-transparent text-[var(--mut)] hover:text-[var(--ink)] flex items-center justify-center cursor-pointer"
+                        className="w-11 h-11 -mt-2 -mr-2 flex-none border-0 bg-transparent text-forest-soft hover:text-forest flex items-center justify-center cursor-pointer rounded-full"
                       >
                         <Pencil className="w-4 h-4" aria-hidden="true" />
                       </button>
                     </div>
-                    <div className="text-[12px] text-[var(--mut)]">
-                      {goal.target_date ? `Due ${goal.target_date}` : 'No date'}
-                    </div>
-                    <span
-                      className="inline-block mt-1.5 text-[11px] font-extrabold bg-[var(--soft)] rounded-full px-2.5 py-[5px]"
-                      style={{ color: c }}
+                    <div
+                      className={[
+                        'font-ui text-xs font-bold mt-1',
+                        isBehind ? 'text-miss' : 'text-forest-muted',
+                      ].join(' ')}
                     >
-                      {progress.status}
-                    </span>
+                      {statusText}
+                    </div>
                   </div>
                 </div>
-
-                <div className="text-[12px] text-[var(--mut)]">{pace}</div>
 
                 <div>
                   {goal.milestones.map((m) => {
                     const isDone = m.done_on !== null;
                     return (
-                      <div key={m.id} className="flex items-center gap-1">
+                      <div key={m.id} className="flex items-center border-t border-border">
                         <button
                           type="button"
                           onClick={() =>
                             toggleMilestoneMutation.mutate({ milestoneId: m.id, done: !isDone })
                           }
-                          className="flex-1 min-h-[44px] flex items-center gap-3 border-0 bg-transparent p-0 text-left text-[var(--ink)] text-sm font-semibold cursor-pointer"
+                          className="flex-1 min-h-[44px] flex items-center gap-3 border-0 bg-transparent p-0 text-left font-ui text-sm font-bold text-forest cursor-pointer"
                         >
                           <span
-                            className="w-[22px] h-[22px] rounded-[8px] border-2 flex-none flex items-center justify-center text-white"
-                            style={{
-                              borderColor: isDone ? '#2A8F70' : 'var(--line)',
-                              background: isDone ? '#2A8F70' : 'transparent',
-                            }}
+                            className={[
+                              'w-[22px] h-[22px] flex-none rounded-[8px] border-2 border-olive flex items-center justify-center',
+                              isDone ? 'bg-olive text-ivory' : 'bg-transparent text-transparent',
+                            ].join(' ')}
                           >
-                            {isDone && <Check className="w-3.5 h-3.5" strokeWidth={4} aria-hidden="true" />}
+                            <Check className="w-[13px] h-[13px]" strokeWidth={4} aria-hidden="true" />
                           </span>
-                          <span className={isDone ? 'line-through text-[var(--mut)]' : ''}>
+                          <span className={isDone ? 'line-through text-forest-soft' : ''}>
                             {m.title}
                           </span>
                         </button>
@@ -194,7 +195,7 @@ export function GoalsPage() {
                           type="button"
                           aria-label={`Remove ${m.title}`}
                           onClick={() => deleteMilestoneMutation.mutate(m.id)}
-                          className="w-11 h-11 flex-none border-0 bg-transparent text-[var(--mut)] text-xl cursor-pointer"
+                          className="w-11 h-11 flex-none border-0 bg-transparent text-forest-soft hover:text-miss text-lg cursor-pointer rounded-full"
                         >
                           &times;
                         </button>
@@ -205,7 +206,7 @@ export function GoalsPage() {
 
                 <form
                   onSubmit={(e) => handleAddSub(e, goal.id)}
-                  className="flex gap-2 mt-auto"
+                  className="flex gap-2 mt-2 pt-2 border-t border-border"
                 >
                   <input
                     type="text"
@@ -216,24 +217,15 @@ export function GoalsPage() {
                     aria-label={`New sub task for ${goal.name}`}
                     maxLength={80}
                     placeholder="Add a sub task"
-                    className="flex-1 min-w-0 h-11 box-border border border-[var(--line)] bg-[var(--bg)] text-[var(--ink)] rounded-[14px] px-3 text-sm"
+                    className="flex-1 min-w-0 h-11 box-border border border-border bg-white text-forest rounded-full px-4 text-sm"
                   />
-                  <Button type="submit" variant="outline" className="min-h-[44px]">
+                  <Button type="submit" variant="outline" className="min-h-[44px] px-4">
                     Add
                   </Button>
                 </form>
               </Card>
             );
           })}
-
-          {noneFinished && (
-            <div className="border-[1.5px] border-dashed border-[var(--line)] rounded-[22px] px-5 py-7 text-center self-start">
-              <div className="font-extrabold text-[var(--ink)]">No finished goals yet</div>
-              <div className="text-[13px] text-[var(--mut)] mt-1">
-                Complete every milestone and it will grow here.
-              </div>
-            </div>
-          )}
         </motion.div>
       )}
 
@@ -242,6 +234,6 @@ export function GoalsPage() {
         onClose={() => setFormOpen(false)}
         goal={editingGoal}
       />
-    </>
+    </div>
   );
 }

@@ -49,29 +49,29 @@ export function EditProfileSheet({ open, onClose, user }: EditProfileSheetProps)
   return (
     <Sheet open={open} onClose={onClose} title="Edit profile">
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3">
-        <label className="flex flex-col gap-1.5 text-[13px] text-[var(--mut)]">
+        <label className="flex flex-col gap-1.5 font-ui text-xs font-bold text-forest">
           Display name
           <input
             type="text"
             maxLength={40}
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="h-12 w-full box-border border border-[var(--line)] rounded-[10px] px-3 text-[15px] text-[var(--ink)] bg-[var(--card)] focus:outline-2 focus:outline-[var(--pri)]"
+            className="h-12 w-full box-border border border-border rounded-[16px] px-3.5 text-[15px] text-forest bg-white"
           />
         </label>
 
-        <label className="flex flex-col gap-1.5 text-[13px] text-[var(--mut)]">
+        <label className="flex flex-col gap-1.5 font-ui text-xs font-bold text-forest">
           Email
           <input
             type="email"
             value={user.email}
             readOnly
-            className="h-12 w-full box-border border border-[var(--line)] rounded-[10px] px-3 text-[15px] text-[var(--mut)] bg-[var(--bg)]"
+            className="h-12 w-full box-border border border-border rounded-[16px] px-3.5 text-[15px] text-forest-soft bg-light-sage"
           />
         </label>
 
         {errorMessage && (
-          <div role="alert" className="text-[13px] font-medium text-[#C65B55]">
+          <div role="alert" className="text-[13px] font-semibold text-miss">
             {errorMessage}
           </div>
         )}
@@ -79,7 +79,7 @@ export function EditProfileSheet({ open, onClose, user }: EditProfileSheetProps)
         <Button
           type="submit"
           fullWidth
-          className="min-h-[48px] rounded-[10px] shadow-none bg-[var(--pri)]"
+          className="min-h-[48px]"
           disabled={updateMutation.isPending}
         >
           {updateMutation.isPending ? 'Saving...' : 'Save'}
@@ -89,7 +89,6 @@ export function EditProfileSheet({ open, onClose, user }: EditProfileSheetProps)
           type="button"
           variant="danger"
           fullWidth
-          className="rounded-[10px]"
           onClick={() => {
             onClose();
             logout();

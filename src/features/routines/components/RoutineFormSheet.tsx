@@ -89,9 +89,9 @@ export function RoutineFormSheet({ open, onClose, habit }: RoutineFormSheetProps
 
   return (
     <>
-      <Sheet open={open} onClose={onClose} title={isEditing ? 'Edit routine' : 'New routine'}>
+      <Sheet open={open} onClose={onClose} title={isEditing ? 'Edit ritual' : 'New ritual'}>
         <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3.5">
-          <label className="flex flex-col gap-1.5 text-[13px] text-[var(--mut)]">
+          <label className="flex flex-col gap-1.5 font-ui text-xs font-bold text-forest">
             Name
             <input
               type="text"
@@ -99,12 +99,12 @@ export function RoutineFormSheet({ open, onClose, habit }: RoutineFormSheetProps
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Example: Morning walk"
-              className="h-12 w-full box-border border border-[var(--line)] rounded-[10px] px-3 text-[15px] text-[var(--ink)] bg-[var(--card)] focus:outline-2 focus:outline-[var(--pri)]"
+              className="h-12 w-full box-border border border-border rounded-[16px] px-3.5 text-[15px] text-forest bg-white"
             />
           </label>
 
           <div className="flex flex-col gap-1.5">
-            <span className="text-[13px] text-[var(--mut)]">Days</span>
+            <span className="font-ui text-xs font-bold text-forest">Days</span>
             <div className="grid grid-cols-7 gap-1.5">
               {WEEKDAY_OPTIONS.map((w) => {
                 const selected = weekdays.includes(w.id);
@@ -116,10 +116,10 @@ export function RoutineFormSheet({ open, onClose, habit }: RoutineFormSheetProps
                     aria-pressed={selected}
                     onClick={() => toggleWeekday(w.id)}
                     className={[
-                      'min-h-[44px] rounded-[10px] font-extrabold text-xs border cursor-pointer transition-colors',
+                      'min-h-[44px] rounded-full font-ui font-bold text-xs border cursor-pointer transition-colors',
                       selected
-                        ? 'bg-[var(--pri)] text-white border-[var(--pri)]'
-                        : 'bg-[var(--card)] text-[var(--mut)] border-[var(--line)]',
+                        ? 'bg-olive text-white border-olive'
+                        : 'bg-white text-forest border-border',
                     ].join(' ')}
                   >
                     {w.short}
@@ -130,7 +130,7 @@ export function RoutineFormSheet({ open, onClose, habit }: RoutineFormSheetProps
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <span className="text-[13px] text-[var(--mut)]">Time of day</span>
+            <span className="font-ui text-xs font-bold text-forest">Time of day</span>
             <div className="grid grid-cols-4 gap-1.5">
               {TIME_OF_DAY_OPTIONS.map((t) => {
                 const selected = timeOfDay === t.id;
@@ -141,10 +141,10 @@ export function RoutineFormSheet({ open, onClose, habit }: RoutineFormSheetProps
                     aria-pressed={selected}
                     onClick={() => setTimeOfDay(t.id)}
                     className={[
-                      'min-h-[44px] rounded-[10px] font-bold text-xs border cursor-pointer transition-colors',
+                      'min-h-[44px] rounded-full font-ui font-bold text-xs border cursor-pointer transition-colors',
                       selected
-                        ? 'bg-[var(--soft)] text-[var(--pri)] border-[var(--pri)]'
-                        : 'bg-[var(--card)] text-[var(--mut)] border-[var(--line)]',
+                        ? 'bg-champagne text-forest border-champagne-border'
+                        : 'bg-white text-forest-soft border-border',
                     ].join(' ')}
                   >
                     {t.label}
@@ -155,7 +155,7 @@ export function RoutineFormSheet({ open, onClose, habit }: RoutineFormSheetProps
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <span className="text-[13px] text-[var(--mut)]">Icon</span>
+            <span className="font-ui text-xs font-bold text-forest">Icon</span>
             <div className="grid grid-cols-7 gap-1.5">
               {ROUTINE_ICONS.map((item) => {
                 const Icon = item.Icon;
@@ -168,10 +168,10 @@ export function RoutineFormSheet({ open, onClose, habit }: RoutineFormSheetProps
                     aria-pressed={selected}
                     onClick={() => setIcon(item.id)}
                     className={[
-                      'min-h-[44px] rounded-[12px] flex items-center justify-center cursor-pointer border-2 transition-transform',
-                      selected ? 'border-[var(--pri)] scale-105' : 'border-transparent',
+                      'min-h-[44px] rounded-[14px] flex items-center justify-center cursor-pointer border-2 transition-transform text-forest',
+                      selected ? 'border-olive scale-105' : 'border-transparent',
                     ].join(' ')}
-                    style={{ background: item.tint, color: item.hue }}
+                    style={{ background: item.bgVar }}
                   >
                     <Icon className="w-5 h-5" aria-hidden="true" />
                   </button>
@@ -181,17 +181,12 @@ export function RoutineFormSheet({ open, onClose, habit }: RoutineFormSheetProps
           </div>
 
           {error && (
-            <div role="alert" className="text-[13px] font-medium text-[#C65B55]">
+            <div role="alert" className="text-[13px] font-semibold text-miss">
               {error}
             </div>
           )}
 
-          <Button
-            type="submit"
-            fullWidth
-            className="min-h-[48px] rounded-[10px] shadow-none bg-[var(--pri)]"
-            disabled={pending}
-          >
+          <Button type="submit" fullWidth className="min-h-[48px]" disabled={pending}>
             {pending ? 'Saving...' : 'Save'}
           </Button>
 
@@ -200,10 +195,9 @@ export function RoutineFormSheet({ open, onClose, habit }: RoutineFormSheetProps
               type="button"
               variant="danger"
               fullWidth
-              className="rounded-[10px]"
               onClick={() => setConfirmArchive(true)}
             >
-              Archive routine
+              Archive ritual
             </Button>
           )}
 
@@ -217,7 +211,7 @@ export function RoutineFormSheet({ open, onClose, habit }: RoutineFormSheetProps
         open={confirmArchive}
         onClose={() => setConfirmArchive(false)}
         onConfirm={handleArchive}
-        title="Archive routine?"
+        title="Archive ritual?"
         description="Past history is kept, and it will stop appearing from today onward."
         confirmLabel="Archive"
         pending={editMutation.isPending}

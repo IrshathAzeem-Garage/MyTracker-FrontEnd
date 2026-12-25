@@ -43,8 +43,8 @@ export function ToastHost() {
           exit={{ opacity: 0, y: -12, scale: 0.95 }}
           transition={{ duration: 0.2 }}
           className={[
-            'fixed top-4 left-1/2 -translate-x-1/2 z-[60] max-w-[340px] w-[calc(100%-32px)] rounded-full px-4 py-3 text-center text-sm font-extrabold text-white shadow-[0_14px_30px_rgba(14,62,49,0.35)]',
-            toast.tone === 'error' ? 'bg-[#C65B55]' : 'bg-[#176B55]',
+            'fixed top-4 left-1/2 -translate-x-1/2 z-[60] max-w-[340px] w-[calc(100%-32px)] rounded-full px-5 py-3 text-center text-sm font-ui font-bold text-white shadow-[0_14px_30px_rgba(52,67,51,0.28)]',
+            toast.tone === 'error' ? 'bg-miss' : 'bg-olive',
           ].join(' ')}
         >
           {toast.message}

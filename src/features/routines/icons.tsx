@@ -13,19 +13,19 @@ import type { RoutineIcon, TimeOfDay } from '../../domain/streak';
 export interface RoutineIconMeta {
   id: RoutineIcon;
   label: string;
-  hue: string;
-  tint: string;
+  bgVar: string;
+  borderVar: string;
   Icon: LucideIcon;
 }
 
 export const ROUTINE_ICONS: RoutineIconMeta[] = [
-  { id: 'sun', label: 'Morning', hue: '#E39A2B', tint: '#E39A2B22', Icon: Sun },
-  { id: 'bowl', label: 'Food', hue: '#D9714E', tint: '#D9714E22', Icon: Utensils },
-  { id: 'water', label: 'Water', hue: '#2F8FB8', tint: '#2F8FB822', Icon: Droplet },
-  { id: 'book', label: 'Study', hue: '#6C6BC4', tint: '#6C6BC422', Icon: BookOpen },
-  { id: 'dumbbell', label: 'Exercise', hue: '#C65B55', tint: '#C65B5522', Icon: Dumbbell },
-  { id: 'moon', label: 'Night', hue: '#4C63A8', tint: '#4C63A822', Icon: Moon },
-  { id: 'check', label: 'General', hue: '#2A8F70', tint: '#2A8F7022', Icon: Check },
+  { id: 'sun', label: 'Morning', bgVar: 'var(--color-tint-1-bg)', borderVar: 'var(--color-tint-1-border)', Icon: Sun },
+  { id: 'water', label: 'Water', bgVar: 'var(--color-tint-2-bg)', borderVar: 'var(--color-tint-2-border)', Icon: Droplet },
+  { id: 'bowl', label: 'Food', bgVar: 'var(--color-tint-3-bg)', borderVar: 'var(--color-tint-3-border)', Icon: Utensils },
+  { id: 'dumbbell', label: 'Exercise', bgVar: 'var(--color-tint-4-bg)', borderVar: 'var(--color-tint-4-border)', Icon: Dumbbell },
+  { id: 'book', label: 'Study', bgVar: 'var(--color-tint-5-bg)', borderVar: 'var(--color-tint-5-border)', Icon: BookOpen },
+  { id: 'moon', label: 'Night', bgVar: 'var(--color-tint-6-bg)', borderVar: 'var(--color-tint-6-border)', Icon: Moon },
+  { id: 'check', label: 'General', bgVar: 'var(--color-tint-2-bg)', borderVar: 'var(--color-tint-2-border)', Icon: Check },
 ];
 
 export function getRoutineIconMeta(icon: RoutineIcon): RoutineIconMeta {
