@@ -2,14 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { addDays, diffDays, getAppDay, getIstGreeting, getWeekday } from './day';
 
 describe('domain/day', () => {
-  it('returns the local calendar date even just after midnight', () => {
-    const earlyMorning = new Date(2026, 11, 26, 0, 34, 0);
-    expect(getAppDay(earlyMorning)).toBe('2026-12-26');
+  it('treats 01:30 IST on 25 Dec as 24 Dec (3 AM boundary)', () => {
+    // 2026-12-25T01:30:00+05:30
+    const d = new Date('2026-12-25T01:30:00+05:30');
+    expect(getAppDay(d)).toBe('2026-12-24');
   });
 
-  it('uses local date rather than UTC date when near midnight', () => {
-    const lateNightLocal = new Date(2026, 11, 25, 23, 55, 0);
-    expect(getAppDay(lateNightLocal)).toBe('2026-12-25');
+  it('treats 02:59 IST on 25 Dec as 24 Dec, and 03:00 IST as 25 Dec', () => {
+    expect(getAppDay(new Date('2026-12-25T02:59:59+05:30'))).toBe('2026-12-24');
+    expect(getAppDay(new Date('2026-12-25T03:00:00+05:30'))).toBe('2026-12-25');
   });
 
   it('computes addDays, diffDays, and ISO weekday', () => {

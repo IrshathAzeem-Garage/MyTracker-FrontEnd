@@ -13,10 +13,14 @@ import {
   getIstGreeting,
 } from '../../../domain/day';
 import { computeGoalProgress } from '../../../domain/goals';
-import { computeLevel, computePoints } from '../../../domain/points';
+import {
+  computeBestCheckinStreak,
+  computeCheckinStreak,
+  computeLevel,
+  computePoints,
+} from '../../../domain/points';
 import {
   computeStreakAndHistory,
-  dayMetTarget,
   getHeatmapLevel,
   isHabitScheduledOn,
   type Habit,
@@ -133,25 +137,29 @@ export function DashboardPage() {
   );
   const quitPct = quits.length > 0 ? Math.round((cleanTodayCount / quits.length) * 100) : 0;
 
-  // 14-day embers for Streak card
+  const loginStreak = useMemo(
+    () => computeCheckinStreak(checkins, today),
+    [checkins, today],
+  );
+  const bestLoginStreak = useMemo(
+    () => computeBestCheckinStreak(checkins, today),
+    [checkins, today],
+  );
+
+  // 14-day embers for login Streak card (today is the last one)
   const embers = useMemo(() => {
+    const checkinSet = new Set(checkins);
     return Array.from({ length: 14 }, (_, i) => {
       const d = addDays(today, i - 13);
-      const s = streakResult.dayMap[d];
       const isToday = d === today;
-      const met = isToday
-        ? totalToday > 0 && dayMetTarget(totalToday, doneToday)
-        : s?.status === 'met' || s?.status === 'frozen';
+      const checked = checkinSet.has(d);
       const h = 18 + ((i * 7) % 12) + (isToday ? 8 : 0);
       const w = Math.round(h * 0.7);
-      const fill = !met
-        ? 'var(--color-ember-dim)'
-        : isToday
-          ? 'var(--color-champagne)'
-          : 'var(--color-ember)';
-      return { date: d, w, h, fill };
+      const fill = checked ? 'var(--color-ember)' : 'var(--color-ember-dim)';
+      const opacity = checked ? 1 : 0.25;
+      return { date: d, w, h, fill, opacity };
     });
-  }, [today, streakResult.dayMap, totalToday, doneToday]);
+  }, [checkins, today]);
 
   // Weekly bars (last 7 days)
   const weekBars = useMemo(() => {
@@ -462,17 +470,17 @@ export function DashboardPage() {
               </svg>
               <div>
                 <div className="font-serif text-[64px] leading-none text-forest">
-                  {streakResult.streak}
+                  {loginStreak}
                 </div>
                 <div className="font-ui text-[13px] font-bold text-forest-body">
-                  days burning bright
+                  {loginStreak === 1 ? 'day login streak' : 'days login streak'}
                 </div>
               </div>
             </div>
 
             <div
               role="img"
-              aria-label="Streak flames for the last 14 days"
+              aria-label="Login streak flames for the last 14 days"
               className="flex items-end justify-between mt-[18px] h-10"
             >
               {embers.map((e) => (
@@ -483,6 +491,7 @@ export function DashboardPage() {
                   viewBox="0 0 100 118"
                   preserveAspectRatio="none"
                   aria-hidden="true"
+                  style={{ opacity: e.opacity }}
                 >
                   <path
                     d="M50 6C58 30 84 40 84 72C84 96 68 112 50 112C32 112 16 96 16 72C16 56 24 46 34 36C34 50 40 58 47 58C58 44 42 28 50 6Z"
@@ -493,8 +502,9 @@ export function DashboardPage() {
             </div>
 
             <div className="font-ui flex justify-between text-[11px] font-bold text-forest-muted mt-2.5">
-              <span>Best: {streakResult.bestStreak} days</span>
-              <span>{streakResult.freezesLeftThisMonth} freezes left</span>
+              <span>
+                Best: {bestLoginStreak} {bestLoginStreak === 1 ? 'day' : 'days'}
+              </span>
             </div>
           </Card>
 
@@ -516,6 +526,11 @@ export function DashboardPage() {
                 {points.toLocaleString('en-IN')} points ·{' '}
                 {levelInfo.pointsToNext.toLocaleString('en-IN')} to Level {levelInfo.level + 1}
               </div>
+              {checkins.includes(today) && (
+                <div className="font-ui text-[11px] font-bold text-forest mt-1">
+                  Daily check-in +5
+                </div>
+              )}
               <div className="h-2 rounded-full bg-forest/15 mt-2.5 overflow-hidden">
                 <div
                   className="h-full rounded-full bg-forest transition-[width] duration-700"

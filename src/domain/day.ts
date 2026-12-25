@@ -1,15 +1,15 @@
 const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+const DAY_CUTOFF_HOURS = 3;
 const DAY_MS = 86_400_000;
 
 /**
- * Returns the user's local calendar date (YYYY-MM-DD).
- * Uses local year/month/day rather than UTC toISOString().
+ * Returns the app day (YYYY-MM-DD) in Asia/Kolkata where the day ends at 3:00 AM.
+ * Example: 2026-12-25 01:30 IST -> "2026-12-24".
  */
 export function getAppDay(now: Date = new Date()): string {
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
+  const istMs = now.getTime() + IST_OFFSET_MS;
+  const shifted = new Date(istMs - DAY_CUTOFF_HOURS * 60 * 60 * 1000);
+  return shifted.toISOString().slice(0, 10);
 }
 
 export function parseYmdUtc(ymd: string): Date {

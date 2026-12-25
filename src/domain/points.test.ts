@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  computeBestCheckinStreak,
   computeCheckinStreak,
   computeLevel,
   computePoints,
@@ -124,5 +125,20 @@ describe('domain/points', () => {
     // 5 (checkin) + 20 (2 routines) + 20 (day met) + 10 (perfect) = 55
     expect(earnedToday).toBe(55);
     expect(rows.length).toBe(6);
+  });
+
+  it('computes current and best login streak from checkins', () => {
+    const checkins = [
+      '2026-12-01',
+      '2026-12-02',
+      '2026-12-03',
+      '2026-12-04',
+      '2026-12-10',
+      '2026-12-11',
+    ];
+    expect(computeCheckinStreak(checkins, '2026-12-11')).toBe(2);
+    expect(computeCheckinStreak(checkins, '2026-12-12')).toBe(2);
+    expect(computeCheckinStreak(checkins, '2026-12-13')).toBe(0);
+    expect(computeBestCheckinStreak(checkins, '2026-12-11')).toBe(4);
   });
 });

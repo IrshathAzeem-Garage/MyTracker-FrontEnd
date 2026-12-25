@@ -71,6 +71,21 @@ export function computeCheckinStreak(checkins: string[], today: string): number 
   return streak;
 }
 
+export function computeBestCheckinStreak(checkins: string[], today?: string): number {
+  const filtered = today ? checkins.filter((d) => d <= today) : checkins;
+  const days = Array.from(new Set(filtered)).sort();
+  if (days.length === 0) return 0;
+  let best = 0;
+  let run = 0;
+  let prev = '';
+  for (const d of days) {
+    run = prev && addDays(prev, 1) === d ? run + 1 : 1;
+    if (run > best) best = run;
+    prev = d;
+  }
+  return best;
+}
+
 function checkinRunBonuses(checkins: string[], today: string): number {
   const days = Array.from(new Set(checkins.filter((d) => d <= today))).sort();
   if (days.length === 0) return 0;
