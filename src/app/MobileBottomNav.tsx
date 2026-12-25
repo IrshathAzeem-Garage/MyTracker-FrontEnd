@@ -12,6 +12,7 @@ const NAV_TABS = [
   { to: '/today', label: 'Today', kind: 'today' },
   { to: '/goals', label: 'Goals', kind: 'goals' },
   { to: '/quit', label: 'Let go', kind: 'quit' },
+  { to: '/honor', label: 'Honor Wall', kind: 'honor' },
 ] as const;
 
 type TabKind = (typeof NAV_TABS)[number]['kind'];
@@ -201,6 +202,43 @@ function TabIcon({
     );
   }
 
+  if (kind === 'honor') {
+    // Medal / Honor Wall icon with subtle rise when active
+    return (
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        aria-hidden="true"
+        className="shrink-0"
+      >
+        <motion.circle
+          key={`medal-${active ? 'a' : 'i'}`}
+          cx="12"
+          cy="9"
+          r="5.5"
+          stroke="currentColor"
+          strokeWidth="2"
+          initial={
+            active && !reducedMotion
+              ? { scale: 0.78, opacity: 0.5 }
+              : { scale: 1, opacity: 1 }
+          }
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ duration: 0.24, ease: 'easeOut' }}
+        />
+        <path
+          d="M9 14l-1.5 6.5L12 18l4.5 2.5L15 14"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
+
   // Today tab: progress ring around Today icon; turns into a lock when allDone
   const hasRoutines = todayTotal > 0;
   const allDone = hasRoutines && todayDone >= todayTotal;
@@ -373,8 +411,8 @@ export function MobileBottomNav() {
           onClick={() => handleTabClick(tab.to)}
           className={({ isActive }) =>
             [
-              'relative flex-1 min-w-[44px] min-h-[52px] rounded-full px-2 flex items-center justify-center font-ui text-xs font-bold no-underline transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-gold',
-              isActive ? 'text-ivory' : 'text-ivory/80 hover:text-ivory',
+              'relative min-w-[44px] min-h-[52px] rounded-full px-2.5 flex items-center justify-center font-ui text-xs font-bold no-underline transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-gold',
+              isActive ? 'flex-1 text-ivory' : 'shrink-0 text-ivory/80 hover:text-ivory',
             ].join(' ')
           }
         >

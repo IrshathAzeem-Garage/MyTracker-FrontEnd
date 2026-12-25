@@ -55,11 +55,28 @@
   color-scheme: light;
 }
 
+html {
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar {
+  display: none;
+}
+
+.page-scroll-no-bar {
+  scrollbar-width: none;
+}
+
+.page-scroll-no-bar::-webkit-scrollbar {
+  display: none;
+}
+
 html,
 body,
 #root {
   margin: 0;
   height: 100%;
+  overflow-x: clip;
   background-color: var(--color-sage);
   color: var(--color-forest);
   font-family: var(--font-sans);

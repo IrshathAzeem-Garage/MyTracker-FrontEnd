@@ -35,7 +35,7 @@ export function DisplayNamePage() {
 
   return (
     <div className="relative w-full h-[100dvh] overflow-hidden sage-bg text-forest">
-      <div className="relative h-full overflow-y-auto flex flex-col justify-center px-6 py-6">
+      <div className="relative h-full overflow-y-auto overflow-x-clip page-scroll-no-bar flex flex-col justify-center px-6 py-6">
         <BackgroundShapes />
 
         <motion.div

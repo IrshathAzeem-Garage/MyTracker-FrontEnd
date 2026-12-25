@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { Button } from '../../../components/ui/Button';
 import { Card } from '../../../components/ui/Card';
 import { Logo } from '../../../components/ui/Logo';
@@ -33,13 +33,8 @@ import { RoutineCard } from '../../routines/components/RoutineCard';
 import { RoutineFormSheet } from '../../routines/components/RoutineFormSheet';
 import { useHabitLogs, useHabits, useLogMutation } from '../../routines/hooks';
 
-const LEVEL_NAMES = ['Seedling', 'Sprout', 'Sapling', 'Grove', 'Evergreen', 'Ancient Oak'];
-
-function getLevelTitle(level: number): string {
-  return LEVEL_NAMES[Math.min(level - 1, LEVEL_NAMES.length - 1)] ?? 'Evergreen';
-}
-
 export function DashboardPage() {
+  const reducedMotion = Boolean(useReducedMotion());
   const user = useAppUser();
   const today = getAppDay();
   const dayOfYear = getDayOfYear(today);
@@ -355,6 +350,7 @@ export function DashboardPage() {
         <div className="flex flex-col gap-4 min-w-0">
           {/* Three concentric rings */}
           <Card
+            reveal={false}
             className="flex flex-wrap items-center justify-center gap-[22px]"
             style={{
               background: 'linear-gradient(145deg, var(--color-ivory), var(--color-light-sage))',
@@ -446,7 +442,7 @@ export function DashboardPage() {
           </Card>
 
           {/* Streak card */}
-          <Card lift className="text-forest">
+          <Card lift reveal={false} className="text-forest">
             <div className="flex items-center gap-[18px]">
               <svg
                 aria-hidden="true"
@@ -511,6 +507,7 @@ export function DashboardPage() {
           {/* Level card */}
           <Card
             lift
+            reveal={false}
             className="flex items-center gap-4 border-champagne-border"
             style={{
               background:
@@ -520,7 +517,7 @@ export function DashboardPage() {
             <Logo size={72} />
             <div className="flex-1 min-w-0">
               <div className="font-serif text-[20px] text-forest">
-                Level {levelInfo.level} · {getLevelTitle(levelInfo.level)}
+                Level {levelInfo.level}
               </div>
               <div className="font-ui text-xs font-bold text-champagne-ink">
                 {points.toLocaleString('en-IN')} points ·{' '}
@@ -532,9 +529,13 @@ export function DashboardPage() {
                 </div>
               )}
               <div className="h-2 rounded-full bg-forest/15 mt-2.5 overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-forest transition-[width] duration-700"
-                  style={{ width: `${levelInfo.progressPct}%` }}
+                <motion.div
+                  className="h-full rounded-full bg-forest"
+                  style={{ width: `${levelInfo.progressPct}%`, transformOrigin: 'left' }}
+                  initial={reducedMotion ? false : { scaleX: 0 }}
+                  whileInView={{ scaleX: 1 }}
+                  viewport={{ once: true, amount: 0.3 }}
+                  transition={reducedMotion ? { duration: 0 } : { duration: 0.55, ease: 'easeOut' }}
                 />
               </div>
             </div>
@@ -556,12 +557,24 @@ export function DashboardPage() {
           </div>
           {weekBars.hasAny ? (
             <div className="font-ui flex gap-1.5 justify-between">
-              {weekBars.items.map((w) => (
+              {weekBars.items.map((w, idx) => (
                 <div key={w.date} className="flex-1 text-center">
                   <div className="h-24 flex items-end justify-center bg-light-sage rounded-full overflow-hidden">
-                    <div
-                      className="w-full rounded-full transition-[height] duration-700"
-                      style={{ height: `${w.heightPct}%`, background: w.color }}
+                    <motion.div
+                      className="w-full rounded-full"
+                      style={{
+                        height: `${w.heightPct}%`,
+                        background: w.color,
+                        transformOrigin: 'bottom',
+                      }}
+                      initial={reducedMotion ? false : { scaleY: 0, opacity: 0.4 }}
+                      whileInView={{ scaleY: 1, opacity: 1 }}
+                      viewport={{ once: true, amount: 0.25 }}
+                      transition={
+                        reducedMotion
+                          ? { duration: 0 }
+                          : { duration: 0.45, delay: idx * 0.04, ease: 'easeOut' }
+                      }
                     />
                   </div>
                   <div className="text-[11px] font-bold text-forest-soft mt-1.5">{w.label}</div>
@@ -596,12 +609,24 @@ export function DashboardPage() {
                   gridTemplateColumns: 'repeat(12, minmax(0, 1fr))',
                 }}
               >
-                {heatmap.map((cell) => (
-                  <div
+                {heatmap.map((cell, idx) => (
+                  <motion.div
                     key={cell.date}
                     title={cell.date}
                     className="rounded-[5px]"
                     style={{ background: cell.color }}
+                    initial={reducedMotion ? false : { opacity: 0, scale: 0.65 }}
+                    whileInView={{ opacity: 1, scale: 1 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={
+                      reducedMotion
+                        ? { duration: 0 }
+                        : {
+                            duration: 0.28,
+                            delay: Math.floor(idx / 7) * 0.025,
+                            ease: 'easeOut',
+                          }
+                    }
                   />
                 ))}
               </div>

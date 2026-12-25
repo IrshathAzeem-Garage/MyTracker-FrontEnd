@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import { useScrollControl } from '../../app/scrollContext';
 
 export interface SheetProps {
   open: boolean;
@@ -14,6 +15,13 @@ const FOCUSABLE =
 export function Sheet({ open, onClose, title, children }: SheetProps) {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
+  const { lockScroll, unlockScroll } = useScrollControl();
+
+  useEffect(() => {
+    if (!open) return;
+    lockScroll();
+    return () => unlockScroll();
+  }, [open, lockScroll, unlockScroll]);
 
   useEffect(() => {
     if (!open) return;
@@ -72,6 +80,7 @@ export function Sheet({ open, onClose, title, children }: SheetProps) {
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
+            data-lenis-prevent
             className="w-full max-w-[440px] max-h-[90dvh] overflow-y-auto bg-ivory text-forest border border-border rounded-t-[28px] min-[900px]:rounded-[28px] p-6 flex flex-col gap-3.5 shadow-[0_22px_44px_rgba(52,67,51,0.22)]"
             initial={{ opacity: 0, scale: 0.94, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
